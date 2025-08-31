@@ -1,0 +1,89 @@
+```python
+from kivy.app import App
+from kivy.uix.tabbedpanel import TabbedPanel
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.switch import Switch
+from kivy.uix.slider import Slider
+from kivy.uix.label import Label
+from kivy.uix.button import Button
+from kivy.uix.popup import Popup
+from kivy.uix.colorpicker import ColorPicker
+
+class MobileCheatTool(TabbedPanel):
+    def __init__(self, **kwargs):
+        super(MobileCheatTool, self).__init__(**kwargs)
+        self.do_default_tab = False
+        
+        # Aimbot标签
+        aimbot_tab = BoxLayout(orientation='vertical')
+        self.aimbot_switch = Switch(active=False)
+        aimbot_tab.add_widget(Label(text='自动瞄准'))
+        aimbot_tab.add_widget(self.aimbot_switch)
+        
+        self.smooth_slider = Slider(min=0.1, max=1.0, value=0.3, step=0.1)
+        aimbot_tab.add_widget(Label(text='平滑度'))
+        aimbot_tab.add_widget(self.smooth_slider)
+        
+        self.fov_slider = Slider(min=10, max=90, value=30)
+        aimbot_tab.add_widget(Label(text='瞄准范围'))
+        aimbot_tab.add_widget(self.fov_slider)
+        
+        self.add_widget(aimbot_tab)
+        aimbot_tab.text = 'Aimbot'
+        
+        # ESP标签
+        esp_tab = BoxLayout(orientation='vertical')
+        self.esp_switch = Switch(active=True)
+        esp_tab.add_widget(Label(text='透视功能'))
+        esp_tab.add_widget(self.esp_switch)
+        
+        self.box_switch = Switch(active=True)
+        esp_tab.add_widget(Label(text='显示方框'))
+        esp_tab.add_widget(self.box_switch)
+        
+        self.health_switch = Switch(active=True)
+        esp_tab.add_widget(Label(text='显示血量'))
+        esp_tab.add_widget(self.health_switch)
+        
+        self.team_color_btn = Button(text='队友颜色')
+        self.team_color_btn.bind(on_press=self.show_color_picker)
+        esp_tab.add_widget(self.team_color_btn)
+        
+        self.enemy_color_btn = Button(text='敌人颜色')
+        self.enemy_color_btn.bind(on_press=self.show_color_picker)
+        esp_tab.add_widget(self.enemy_color_btn)
+        
+        self.add_widget(esp_tab)
+        esp_tab.text = 'ESP'
+        
+        # 设置标签
+        settings_tab = BoxLayout(orientation='vertical')
+        self.overlay_switch = Switch(active=True)
+        settings_tab.add_widget(Label(text='悬浮窗模式'))
+        settings_tab.add_widget(self.overlay_switch)
+        
+        self.opacity_slider = Slider(min=30, max=100, value=80)
+        settings_tab.add_widget(Label(text='界面透明度'))
+        settings_tab.add_widget(self.opacity_slider)
+        
+        self.save_btn = Button(text='保存设置')
+        settings_tab.add_widget(self.save_btn)
+        
+        self.load_btn = Button(text='加载设置')
+        settings_tab.add_widget(self.load_btn)
+        
+        self.add_widget(settings_tab)
+        settings_tab.text = '设置'
+    
+    def show_color_picker(self, instance):
+        color_picker = ColorPicker()
+        popup = Popup(title='选择颜色', content=color_picker, size_hint=(0.9, 0.9))
+        color_picker.bind(color=lambda cp, color: setattr(instance, 'color', color))
+        popup.open()
+
+class MobileCheatApp(App):
+    def build(self):
+        return MobileCheatTool()
+
+if __name__ == '__main__':
+    MobileCheatApp().run()
